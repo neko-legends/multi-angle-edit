@@ -226,7 +226,7 @@ export default function App() {
   const [beforeDropActive, setBeforeDropActive] = useState(false);
 
   const logIdRef = useRef(0);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
+  const logBoxRef = useRef<HTMLDivElement | null>(null);
   const logCopyResetRef = useRef<number | null>(null);
   const beforeFrameRef = useRef<HTMLDivElement | null>(null);
   const dragHasSupportedImageRef = useRef(false);
@@ -445,9 +445,11 @@ export default function App() {
     };
   }, [pushLog]);
 
-  // Auto-scroll the log.
+  // Auto-scroll the log box only. scrollIntoView also scrolled the settings
+  // column (and the page in narrow windows) down to the log on every line.
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const box = logBoxRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
   }, [log]);
 
   useEffect(() => {
@@ -920,7 +922,7 @@ export default function App() {
                 {logCopied ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>
-            <div className="log">
+            <div className="log" ref={logBoxRef}>
               {log.length === 0 ? (
                 <div className="log-empty">Activity will appear here.</div>
               ) : (
@@ -930,7 +932,6 @@ export default function App() {
                   </div>
                 ))
               )}
-              <div ref={logEndRef} />
             </div>
           </div>
 
